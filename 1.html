@@ -152,24 +152,27 @@
         /* The container that holds all the words and rotates */
         .heart-container {
             position: relative;
+            width: 640px;
+            height: 640px;
             transform-style: preserve-3d;
             animation: rotateHeart 20s infinite linear;
+            filter: drop-shadow(0 0 18px rgba(255, 122, 178, 0.28));
         }
 
         /* Styling for the individual "I love you" texts */
         .love_word {
             position: absolute;
-            color: #e2035c; /* Soft pink */
-            text-shadow: 0 0 8px #ff6699; /* Adds a glowing effect */
+            color: #e2035c;
+            text-shadow: 0 0 8px #ff6699, 0 0 16px rgba(255, 122, 178, 0.7);
             font-size: 14px;
             font-family: Arial, sans-serif;
             font-weight: bold;
             white-space: nowrap;
             transform-style: preserve-3d;
-            opacity: 0.8;
-            /* Center the starting point */
+            opacity: 0.9;
             left: 50%;
             top: 50%;
+            letter-spacing: 0.5px;
         }
 
         /* The keyframes for the continuous 3D rotation */
@@ -203,36 +206,28 @@
 
     <script>
         const container = document.getElementById('heart-container');
-        const numberOfWords = 180; // Fewer words = clearer, less crowded heart
+        const numberOfWords = 170;
+        const scale = 16;
 
         for (let i = 0; i < numberOfWords; i++) {
-            // 1. Generate a random parameter 't' from 0 to 2*PI for the math equation
-            const t = Math.PI * 2 * Math.random();
-            
-            // 2. The standard mathematical parametric equation for a heart shape
-            let x = 16 * Math.pow(Math.sin(t), 3);
-            let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-            
-            // 3. Scale the coordinates up so it fills the screen nicely
-            x = x * 12;
-            y = y * 12;
-            
-            // 4. Add a random Z-axis depth so it forms a 3D cloud rather than a flat line
-            let z = (Math.random() - 0.5) * 150;
+            const t = (i / (numberOfWords - 1)) * Math.PI * 2;
 
-            // 5. Create a new div element for the word
+            // Standard parametric heart curve
+            const x = 16 * Math.pow(Math.sin(t), 3) * scale;
+            const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale;
+
+            // Subtle depth so it reads as a 3D heart rather than a flat line.
+            const z = Math.sin((i / numberOfWords) * Math.PI) * 95;
+
             const wordElement = document.createElement('div');
             wordElement.className = 'love_word';
             wordElement.textContent = 'I love you mama';
-            
-            // 6. Apply random rotations to the individual words to make it look scattered
-            const rotateY = Math.random() * 360;
-            const rotateZ = Math.random() * 20 - 10; // slight tilt
 
-            // 7. Apply the calculated positions to the CSS transform
-            wordElement.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg)`;
-            
-            // 8. Add the word to the container
+            // Follow the contour angle so the text hugs the heart shape smoothly.
+            const rotationAngle = (Math.atan2(y, x) * 180) / Math.PI;
+            const tilt = Math.sin(t * 2) * 14;
+
+            wordElement.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateZ(${tilt}deg) rotateY(${rotationAngle}deg)`;
             container.appendChild(wordElement);
         }
     </script>
